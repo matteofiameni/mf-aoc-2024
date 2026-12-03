@@ -28,6 +28,8 @@ def main(argv: list[str] | None = None) -> None:
         if name == "show":
             command.add_argument("--part", type=int, choices=(1, 2), default=1)
     args = parser.parse_args(argv)
+    if args.command == "show" and args.part > len(DAYS[args.day].parts):
+        parser.error(f"day {args.day} has only one part")
     text, origin = _input(args.day, args.input, args.sample)
     if args.command == "solve":
         for number, part in enumerate(DAYS[args.day].parts, 1):

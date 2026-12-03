@@ -1,6 +1,10 @@
 """Registry: the only list of solved days."""
 
-from ..engine.day import Day
-from . import day01, day02, day03
+from importlib import import_module
 
-DAYS: dict[int, Day] = {day.number: day for day in (day01.DAY, day02.DAY, day03.DAY)}
+from ..engine.day import Day
+
+# Every module days/dayNN.py exports DAY; the registry imports them in order.
+DAYS: dict[int, Day] = {
+    day.number: day for day in (import_module(f"{__name__}.day{n:02d}").DAY for n in range(1, 26))
+}
