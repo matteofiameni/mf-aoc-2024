@@ -1,0 +1,87 @@
+/* Brand palette: Ardesia #263238 · #515B60 · #81888C, Nebbia #DADCDD,
+   Bianco ghiaccio #F7F8F8, Ambra segnale #C9822E, Verde campo #4A5D3A, Rosso allerta #B3412B. */
+
+Screen {
+    background: #263238;
+    color: #DADCDD;
+}
+
+#bar {
+    height: 1;
+    background: #DADCDD;
+}
+
+#brand {
+    width: 1fr;
+}
+
+#status {
+    width: auto;
+}
+
+#main {
+    height: 1fr;
+}
+
+#input {
+    width: 3fr;
+    border: solid #515B60;
+    border-title-color: #81888C;
+    border-title-style: bold;
+    border-subtitle-color: #C9822E;
+    border-subtitle-align: left;
+    scrollbar-color: #515B60;
+    scrollbar-background: #263238;
+    scrollbar-size-vertical: 1;
+}
+
+#side {
+    width: 2fr;
+    min-width: 44;
+}
+
+#goal {
+    height: auto;
+    padding: 1 1 0 1;
+}
+
+#flowbox {
+    height: 1fr;
+    border: solid #515B60;
+    border-title-color: #81888C;
+    border-title-style: bold;
+    scrollbar-size-vertical: 1;
+}
+
+
+#watch {
+    height: auto;
+    min-height: 4;
+    max-height: 9;
+    border: solid #515B60;
+    border-title-color: #81888C;
+    border-title-style: bold;
+    padding: 0 1;
+}
+
+#timeline {
+    height: 2;
+    background: #2E3C43;
+}
+
+Footer {
+    background: #263238;
+}
+
+Help {
+    align: center middle;
+    background: #263238 70%;
+}
+
+#help {
+    width: 70;
+    height: auto;
+    padding: 1 2;
+    border: solid #C9822E;
+    background: #2E3C43;
+}
