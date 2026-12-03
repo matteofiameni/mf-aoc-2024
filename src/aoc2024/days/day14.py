@@ -1,8 +1,6 @@
 """Day 14: Restroom Redoubt. Robots wrap around; the picture comes when none overlap.
 
-The floor size is not written in the input. Robots start everywhere on the floor, so it is
-taken from their extent: one column past the largest x, one row past the largest y. On the
-real input that gives 101 by 103, and it lets the generated sample use a smaller floor.
+The floor is 101 tiles wide and 103 tall, as the puzzle states; the input does not repeat it.
 """
 
 import random
@@ -23,16 +21,18 @@ class Robot:
     span: Span
 
 
+# Fixed by the puzzle. Inferring them from where the robots start would fail on any input
+# where no robot happens to start on the last column or row.
+WIDTH, HEIGHT = 101, 103
+
+
 def floor(source: Source, t: Tracer) -> tuple[list[Robot], int, int]:
     robots: list[Robot] = []
     for line in source.lines():
         x, y, vx, vy = source.ints(line.span)
         robots.append(Robot(x, y, vx.value, vy.value, line.span))
-    widest = max(robots, key=lambda robot: robot.x.value)
-    tallest = max(robots, key=lambda robot: robot.y.value)
-    width, height = widest.x.value + 1, tallest.y.value + 1
-    t.at("size", widest.x.span, tallest.y.span, width=width, height=height, robots=len(robots))
-    return robots, width, height
+        t.at("read", line.span, robots=len(robots))
+    return robots, WIDTH, HEIGHT
 
 
 def safety(source: Source, t: Tracer) -> int:
@@ -86,7 +86,7 @@ def picture(source: Source, t: Tracer) -> int:
     raise ValueError("the robots never stand on separate tiles")
 
 
-SIZE = Step("size", "Size the floor from the robots' extent")
+SIZE = Loop("lines", "For each line", (Step("read", "Read position and velocity"),))
 
 PART1 = Part(
     "Move every robot for 100 seconds and multiply the robot counts of the four quadrants.",
@@ -137,36 +137,41 @@ PART2 = Part(
 )
 
 
-def tree(width: int) -> list[tuple[int, int]]:
-    """A small fir tree: rows of 1, 3, 5... tiles, then a trunk, near the top left."""
-    tiles = [(width // 2 + dx, 1 + row) for row in range(7) for dx in range(-row, row + 1)]
-    tiles += [(width // 2 + dx, 8 + row) for row in range(2) for dx in (-1, 0, 1)]
+def tree() -> list[tuple[int, int]]:
+    """A fir tree in a frame: rows of 1, 3, 5... tiles, then a trunk."""
+    left, top = 38, 40
+    tiles = [(50 + dx, top + 2 + row) for row in range(10) for dx in range(-row, row + 1)]
+    tiles += [(50 + dx, top + 12 + row) for row in range(3) for dx in (-1, 0, 1)]
+    tiles += [(x, y) for x in range(left, left + 25) for y in (top, top + 16)]
+    tiles += [(x, y) for x in (left, left + 24) for y in range(top + 1, top + 16)]
     return tiles
 
 
-def sample(seed: int = 14, width: int = 25, height: int = 19) -> str:
-    """Robots that draw a fir tree at some second, and overlap at every second before it.
+def sample(seed: int = 14, robots: int = 500) -> str:
+    """Robots on the puzzle's floor that draw a framed fir tree at some second, and share a
+    tile at every second before it.
 
-    Robots are placed by choosing where they stand at that second and winding them back.
-    A draw is kept only when every earlier second has a clash and the start positions
-    touch the last column and row, so that the solver infers the same floor size.
+    Robots are placed by choosing where they stand at that second and winding them back: the
+    picture, plus scattered robots up to `robots`. A draw is kept only when every earlier
+    second has a clash, so the picture is the first second the solver can stop at.
     """
     rng = random.Random(seed)
-    target = tree(width)
+    target = tree()
     while True:
-        when = rng.randint(30, 60)
-        robots: list[tuple[int, int, int, int]] = []
-        for x, y in target:
-            vx, vy = rng.randint(1 - width, width - 1), rng.randint(1 - height, height - 1)
-            robots.append(((x - when * vx) % width, (y - when * vy) % height, vx, vy))
-        if max(r[0] for r in robots) != width - 1 or max(r[1] for r in robots) != height - 1:
-            continue
+        when = rng.randint(150, 300)
+        free = [(x, y) for x in range(WIDTH) for y in range(HEIGHT) if (x, y) not in set(target)]
+        tiles = target + rng.sample(free, robots - len(target))
+        rng.shuffle(tiles)
+        placed: list[tuple[int, int, int, int]] = []
+        for x, y in tiles:
+            vx, vy = rng.randint(1 - WIDTH, WIDTH - 1), rng.randint(1 - HEIGHT, HEIGHT - 1)
+            placed.append(((x - when * vx) % WIDTH, (y - when * vy) % HEIGHT, vx, vy))
         if all(
-            len({((x + s * vx) % width, (y + s * vy) % height) for x, y, vx, vy in robots})
-            < len(robots)
+            len({((x + s * vx) % WIDTH, (y + s * vy) % HEIGHT) for x, y, vx, vy in placed})
+            < len(placed)
             for s in range(1, when)
         ):
-            return "".join(f"p={x},{y} v={vx},{vy}\n" for x, y, vx, vy in robots)
+            return "".join(f"p={x},{y} v={vx},{vy}\n" for x, y, vx, vy in placed)
 
 
 DAY = Day(14, "Restroom Redoubt", (PART1, PART2), sample)

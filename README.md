@@ -9,11 +9,6 @@ code. A command line discards the reports and prints the answers; a terminal das
 records them and replays the run like a debugger, with the input file on one side and the
 flowchart on the other.
 
-It is the third of a series, one year behind each time:
-[mf-aoc-2026](https://github.com/matteofiameni/mf-aoc-2026) draws a 3D plant,
-[mf-aoc-2025](https://github.com/matteofiameni/mf-aoc-2025) a 2D synoptic, and this one
-works in text, the way the input arrives.
-
 The goal is solvers whose execution can be read against their input. Out of scope:
 benchmarking, downloading inputs, and distributing puzzle texts or personal inputs.
 
@@ -102,7 +97,7 @@ dims the nodes not reached yet, and counts how many times each node has run so f
 | [24](src/aoc2024/days/day24.py) | Crossed Wires | Simulate the gates; part 2 marks the wires that break the rules of a ripple-carry adder | O(g²) for g gates |
 | [25](src/aoc2024/days/day25.py) | Code Chronicle | Schematics become bit masks; a key fits a lock when the masks share no bit | O(l · k) for l locks and k keys |
 
-Each screenshot is taken halfway through a run on the day's generated sample. Day 3 is at the top of this page.
+Each screenshot is taken partway through a run on the day's generated sample. Day 3 is at the top of this page.
 
 <table>
 <tr>
@@ -126,7 +121,7 @@ Each screenshot is taken halfway through a run on the day's generated sample. Da
 <td width="33%"><img src="docs/day13.png" alt="Day 13, part 2, halfway through a generated sample: the input with the characters being read highlighted, and the flowchart with the running node."><br>13. Claw Contraption</td>
 </tr>
 <tr>
-<td width="33%"><img src="docs/day14.png" alt="Day 14, part 2, halfway through a generated sample: the input with the characters being read highlighted, and the flowchart with the running node."><br>14. Restroom Redoubt</td>
+<td width="33%"><img src="docs/day14.png" alt="Day 14, part 2, late in a generated sample: the input with the characters being read highlighted, and the flowchart with the running node."><br>14. Restroom Redoubt</td>
 <td width="33%"><img src="docs/day15.png" alt="Day 15, part 2, halfway through a generated sample: the input with the characters being read highlighted, and the flowchart with the running node."><br>15. Warehouse Woes</td>
 <td width="33%"><img src="docs/day16.png" alt="Day 16, part 2, halfway through a generated sample: the input with the characters being read highlighted, and the flowchart with the running node."><br>16. Reindeer Maze</td>
 </tr>
@@ -189,7 +184,7 @@ flowchart LR
 
 | Decision | Instead of | Reason | Accepted cost |
 | --- | --- | --- | --- |
-| A tracer passed to the solver | Generators, as in 2025 and 2026 | Works through recursion and helper functions without `yield from` everywhere | One call per event, also on the command line, where it does nothing |
+| A tracer passed to the solver | Solvers written as generators | Works through recursion and helper functions without `yield from` everywhere | One call per event, also on the command line, where it does nothing |
 | Flowcharts declared and checked by tests | Control-flow graphs extracted from the code | Readable charts at the level of the idea; tests keep them true to the code | A chart can be coarser than the code it describes |
 | Parsers keep character offsets | Splitting strings | The dashboard can point at the exact characters behind every value | Slightly more code in each parser |
 | Recording stops at 400 000 events | Recording everything | Memory stays bounded on brute-force days; answers and node counts stay exact | The replay of a very long run ends early, and says so |
@@ -214,9 +209,9 @@ flowchart LR
 - A few solvers rely on properties every real input has and the puzzle does not state: on
   day 5 every pair of pages in an update has a rule; on day 24 the circuit is a ripple-carry
   adder.
-- Constants of the puzzle that do not fit a small sample are derived from the input: the
-  floor of day 14 and the grid of day 18 from the largest coordinate, and the bytes of
-  day 18, part 1, in proportion to the grid (1024 on 71×71).
+- Constants that the puzzle states and the input does not repeat are fixed in the code: the
+  101 × 103 floor of day 14, the 71 × 71 grid and the first kilobyte of day 18. Their
+  samples are generated at the same scale as a real input.
 - The dashboard has no automated visual tests; its controls were exercised with Textual's
   test pilot during development.
 - Colours assume a dark terminal with true colour.
